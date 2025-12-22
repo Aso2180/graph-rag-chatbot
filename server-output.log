@@ -1,0 +1,126 @@
+
+> graph-rag-chatbot@0.1.0 dev
+> next dev --port 3000 --hostname 0.0.0.0
+
+⚠ Invalid next.config.ts options detected: 
+⚠     Unrecognized key(s) in object: 'turbopack' at "experimental"
+⚠ See more info here: https://nextjs.org/docs/messages/invalid-next-config
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of /mnt/c/Users/aso/package-lock.json as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * /mnt/c/Users/aso/myenv/AI_guideline/graph-rag-chatbot/package-lock.json
+
+▲ Next.js 16.1.0 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://0.0.0.0:3000
+- Environments: .env.local
+- Experiments (use with caution):
+  ? turbopack (invalid experimental key)
+
+✓ Starting...
+✓ Ready in 63.5s
+○ Compiling / ...
+ HEAD / 200 in 21.2s (compile: 20.9s, render: 289ms)
+ HEAD / 200 in 301ms (compile: 96ms, render: 205ms)
+ HEAD / 200 in 77ms (compile: 26ms, render: 52ms)
+○ Compiling /api/chat ...
+Processing query: テスト
+Graph context: undefined, Web search: true
+Search API error: Error [AxiosError]: Request failed with status code 400
+    at async performWebSearch (app/api/web-search/route.ts:67:30)
+    at async POST (app/api/web-search/route.ts:19:27)
+  65 |     
+  66 |     if (GOOGLE_API_KEY && GOOGLE_CSE_ID) {
+> 67 |       const googleResponse = await axios.get('https://www.googleapis.com/customsearch/v1', {
+     |                              ^
+  68 |         params: {
+  69 |           key: GOOGLE_API_KEY,
+  70 |           cx: GOOGLE_CSE_ID, {
+  code: 'ERR_BAD_REQUEST',
+  config: [Object],
+  request: [ClientRequest],
+  response: [Object],
+  status: 400,
+  constructor: [Function],
+  toJSON: [Function: toJSON]
+}
+ POST /api/web-search 200 in 1020ms (compile: 588ms, render: 432ms)
+ POST /api/chat 200 in 5.8s (compile: 4.8s, render: 1089ms)
+ GET / 200 in 150ms (compile: 53ms, render: 97ms)
+Processing PDF: 1766305971087-AI________________________.pdf at /mnt/c/Users/aso/myenv/AI_guideline/graph-rag-chatbot/uploads/1766305971087-AI________________________.pdf
+PDF processing completed: 1766305971087-AI________________________.pdf
+ POST /api/upload 200 in 1644ms (compile: 552ms, render: 1092ms)
+Processing PDF: 1766306022537-ai-legal-risks-entertainment.md.pdf at /mnt/c/Users/aso/myenv/AI_guideline/graph-rag-chatbot/uploads/1766306022537-ai-legal-risks-entertainment.md.pdf
+PDF processing completed: 1766306022537-ai-legal-risks-entertainment.md.pdf
+ POST /api/upload 200 in 1153ms (compile: 22ms, render: 1132ms)
+Processing query: AIで会社紹介動画を作成します。Veo 3で作成し、Canvaで編集、SunoでオリジナルBGMを作成する計画です。この場合のAI生成の法的リスクをまとめてください。
+Graph context: true, Web search: true
+Search API error: Error [AxiosError]: Request failed with status code 400
+    at async performWebSearch (app/api/web-search/route.ts:67:30)
+    at async POST (app/api/web-search/route.ts:19:27)
+  65 |     
+  66 |     if (GOOGLE_API_KEY && GOOGLE_CSE_ID) {
+> 67 |       const googleResponse = await axios.get('https://www.googleapis.com/customsearch/v1', {
+     |                              ^
+  68 |         params: {
+  69 |           key: GOOGLE_API_KEY,
+  70 |           cx: GOOGLE_CSE_ID, {
+  code: 'ERR_BAD_REQUEST',
+  config: [Object],
+  request: [ClientRequest],
+  response: [Object],
+  status: 400,
+  constructor: [Function],
+  toJSON: [Function: toJSON]
+}
+ POST /api/web-search 200 in 453ms (compile: 20ms, render: 433ms)
+○ Compiling /api/graph-search ...
+Neo4j query error: Error [Neo4jError]: Failed to connect to server. Please ensure that your database is listening on the correct host and port and that you have compatible encryption settings both on Neo4j server and driver. Note that the default encryption setting has changed in Neo4j 4.0. Caused by: connect ECONNREFUSED 127.0.0.1:7687
+    at <unknown> (Neo4jError: Failed to connect to server. Please ensure that your database is listening on the correct host and port and that you have compatible encryption settings both on Neo4j server and driver. Note that the default encryption setting has changed in Neo4j 4.0. Caused by: connect ECONNREFUSED 127.0.0.1:7687)
+    at searchGraphData (app/api/graph-search/route.ts:65:34)
+    at async POST (app/api/graph-search/route.ts:16:26)
+  63 |     `;
+  64 |     
+> 65 |     const result = await session.run(cypherQuery, { keywords });
+     |                                  ^
+  66 |     
+  67 |     return result.records.map(record => ({
+  68 |       documentTitle: record.get('documentTitle'), {
+  constructor: [Function],
+  cause: undefined,
+  gqlStatus: '50N42',
+  gqlStatusDescription: 'error: general processing exception - unexpected error. Failed to connect to server. Please ensure that your database is listening on the correct host and port and that you have compatible encryption settings both on Neo4j server and driver. Note that the default encryption setting has changed in Neo4j 4.0. Caused by: connect ECONNREFUSED 127.0.0.1:7687',
+  diagnosticRecord: [Object],
+  classification: 'UNKNOWN',
+  rawClassification: undefined,
+  code: 'ServiceUnavailable',
+  retriable: true
+}
+Entity search error: Error [Neo4jError]: Failed to connect to server. Please ensure that your database is listening on the correct host and port and that you have compatible encryption settings both on Neo4j server and driver. Note that the default encryption setting has changed in Neo4j 4.0. Caused by: connect ECONNREFUSED 127.0.0.1:7687
+    at <unknown> (Neo4jError: Failed to connect to server. Please ensure that your database is listening on the correct host and port and that you have compatible encryption settings both on Neo4j server and driver. Note that the default encryption setting has changed in Neo4j 4.0. Caused by: connect ECONNREFUSED 127.0.0.1:7687)
+    at findRelatedEntities (app/api/graph-search/route.ts:101:34)
+    at async POST (app/api/graph-search/route.ts:19:29)
+   99 |     `;
+  100 |     
+> 101 |     const result = await session.run(cypherQuery, { query });
+      |                                  ^
+  102 |     
+  103 |     return result.records.map(record => ({
+  104 |       name: record.get('name'), {
+  constructor: [Function],
+  cause: undefined,
+  gqlStatus: '50N42',
+  gqlStatusDescription: 'error: general processing exception - unexpected error. Failed to connect to server. Please ensure that your database is listening on the correct host and port and that you have compatible encryption settings both on Neo4j server and driver. Note that the default encryption setting has changed in Neo4j 4.0. Caused by: connect ECONNREFUSED 127.0.0.1:7687',
+  diagnosticRecord: [Object],
+  classification: 'UNKNOWN',
+  rawClassification: undefined,
+  code: 'ServiceUnavailable',
+  retriable: true
+}
+ POST /api/graph-search 200 in 6.0s (compile: 5.8s, render: 212ms)
+ POST /api/chat 200 in 6.1s (compile: 42ms, render: 6.0s)
+  Reload env: .env
+ GET / 200 in 2.4s (compile: 2.2s, render: 229ms)
+ GET / 200 in 751ms (compile: 25ms, render: 726ms)

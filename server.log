@@ -1,0 +1,47 @@
+
+> graph-rag-chatbot@0.1.0 dev
+> next dev -H 0.0.0.0
+
+   ▲ Next.js 15.2.4
+   - Local:        http://localhost:3000
+   - Network:      http://0.0.0.0:3000
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 20.8s
+ ○ Compiling / ...
+ ✓ Compiled / in 1639ms (677 modules)
+ ⨯ Error: Cannot find module 'next/dist/server/node-environment-extensions/fast-set-immediate.external.js'
+Require stack:
+- /mnt/c/Users/aso/myenv/AI_guideline/graph-rag-chatbot/node_modules/next/dist/compiled/next-server/app-page.runtime.dev.js
+- /mnt/c/Users/aso/myenv/AI_guideline/graph-rag-chatbot/.next/server/app/page.js
+- /mnt/c/Users/aso/myenv/node_modules/next/dist/server/require.js
+- /mnt/c/Users/aso/myenv/node_modules/next/dist/server/load-components.js
+- /mnt/c/Users/aso/myenv/node_modules/next/dist/build/utils.js
+- /mnt/c/Users/aso/myenv/node_modules/next/dist/build/swc/options.js
+- /mnt/c/Users/aso/myenv/node_modules/next/dist/build/swc/index.js
+- /mnt/c/Users/aso/myenv/node_modules/next/dist/build/next-config-ts/transpile-config.js
+- /mnt/c/Users/aso/myenv/node_modules/next/dist/server/config.js
+- /mnt/c/Users/aso/myenv/node_modules/next/dist/server/next.js
+- /mnt/c/Users/aso/myenv/node_modules/next/dist/server/lib/start-server.js
+    at next/dist/compiled/next-server/app-page.runtime.dev.js (.next/server/app/page.js:215:18)
+    at __webpack_require__ (.next/server/webpack-runtime.js:33:42)
+    at (ssr)/../../node_modules/next/dist/server/route-modules/app-page/module.compiled.js?87f3 (.next/server/vendor-chunks/next.js:3437:1)
+    at __webpack_require__ (.next/server/webpack-runtime.js:33:42)
+    at __webpack_require__ (.next/server/webpack-runtime.js:33:42)
+    at __webpack_exec__ (.next/server/app/page.js:247:39)
+    at <unknown> (.next/server/app/page.js:248:104)
+    at __webpack_require__.X (.next/server/webpack-runtime.js:163:21)
+    at <unknown> (.next/server/app/page.js:248:47)
+    at Object.<anonymous> (.next/server/app/page.js:251:3) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [Array],
+  page: '/'
+}
+ ○ Compiling /_error ...
+ ⨯ ./node_modules/next/dist/pages/_app.js:14:16
+Module not found: Can't resolve '../shared/lib/utils'
+
+https://nextjs.org/docs/messages/module-not-found
+ GET / 500 in 4268ms
+[?25h
