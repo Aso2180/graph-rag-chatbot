@@ -1,26 +1,7 @@
-import neo4j, { Driver, Session } from 'neo4j-driver';
+// Query API実装を使用
+export { getSession, QueryAPISession as Session } from './query-api-client';
 
-let driver: Driver | null = null;
-
-export function getDriver(): Driver {
-  if (!driver) {
-    const uri = process.env.NEO4J_URI || 'bolt://localhost:7687';
-    const user = process.env.NEO4J_USER || 'neo4j';
-    const password = process.env.NEO4J_PASSWORD || 'password';
-
-    driver = neo4j.driver(uri, neo4j.auth.basic(user, password));
-  }
-  return driver;
-}
-
-export async function getSession(): Promise<Session> {
-  const driver = getDriver();
-  return driver.session();
-}
-
+// 後方互換性のためのダミー実装
 export async function closeDriver(): Promise<void> {
-  if (driver) {
-    await driver.close();
-    driver = null;
-  }
+  // Query APIはステートレスなので何もしない
 }

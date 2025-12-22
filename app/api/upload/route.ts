@@ -75,15 +75,13 @@ export async function POST(request: NextRequest) {
 }
 
 async function processPDFForGraphRAG(filePath: string, fileName: string) {
-  // TODO: PDF処理の実装
-  // 1. PDF テキスト抽出
-  // 2. テキストのチャンク分割
-  // 3. Neo4j グラフに保存
-  // 4. ベクトル化とインデックス作成
-  console.log(`Processing PDF: ${fileName} at ${filePath}`);
-  
-  // 一時的な処理完了シミュレーション
-  await new Promise(resolve => setTimeout(resolve, 1000));
-  
-  console.log(`PDF processing completed: ${fileName}`);
+  try {
+    const { processPDFForNeo4j } = await import('@/lib/pdf/processor');
+    const result = await processPDFForNeo4j(filePath, fileName);
+    console.log(`PDF processing completed: ${fileName}`, result);
+    return result;
+  } catch (error) {
+    console.error(`PDF processing failed: ${fileName}`, error);
+    throw error;
+  }
 }
