@@ -1,6 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import LegalDisclaimer from './LegalDisclaimer';
+import MemberDashboard from './MemberDashboard';
+import { validateUploadPermission } from '@/lib/member/validation';
 
 interface Message {
   id: string;
@@ -22,6 +25,8 @@ export default function ChatInterface() {
   const [isClient, setIsClient] = useState(false);
   const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
   const [showUpload, setShowUpload] = useState(false);
+  const [showDashboard, setShowDashboard] = useState(false);
+  const [memberEmail, setMemberEmail] = useState('');
 
   useEffect(() => {
     setIsClient(true);
@@ -88,18 +93,18 @@ export default function ChatInterface() {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    if (file.type !== 'application/pdf') {
-      alert('PDFファイルのみアップロード可能です。');
-      return;
-    }
-
-    if (file.size > 10 * 1024 * 1024) {
-      alert('ファイルサイズは10MB以下にしてください。');
+    // 統合された検証システムを使用
+    const fileSizeMB = file.size / (1024 * 1024);
+    const validationResult = validateUploadPermission(memberEmail, file.type, fileSizeMB);
+    
+    if (!validationResult.isValid) {
+      alert(validationResult.error);
       return;
     }
 
     const formData = new FormData();
     formData.append('file', file);
+    formData.append('memberEmail', memberEmail);
 
     try {
       setIsLoading(true);
@@ -137,30 +142,65 @@ export default function ChatInterface() {
 
   return (
     <div className="flex flex-col h-screen max-w-4xl mx-auto p-4">
+      <LegalDisclaimer />
       <div className="mb-4 bg-white rounded-lg shadow p-4">
         <div className="flex justify-between items-start mb-3">
           <div>
-            <h1 className="text-2xl font-bold mb-2">Graph RAG Chatbot</h1>
-            <p className="text-gray-600 text-sm">法的リスク分析特化型 AI アシスタント</p>
+            <div className="flex items-center gap-3 mb-2">
+              <div className="text-3xl font-bold text-blue-600 bg-yellow-200 px-2">GAIS [UPDATED]</div>
+              <h1 className="text-2xl font-bold bg-green-200">AI使用上の法的リスク分析 GraphRAG Chatbot</h1>
+            </div>
+            <p className="text-gray-600 text-sm">生成AI協会会員向け法的リスク検討支援システム</p>
           </div>
-          <button
-            onClick={() => setShowUpload(!showUpload)}
-            className="px-3 py-1 bg-green-500 text-white rounded text-sm hover:bg-green-600 transition-colors"
-          >
-            📄 PDF Upload
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setShowUpload(!showUpload)}
+              className="px-3 py-1 bg-[#1e73be] text-white rounded text-sm hover:bg-blue-700 transition-colors"
+            >
+              📄 PDF Upload
+            </button>
+            {memberEmail && (
+              <button
+                onClick={() => setShowDashboard(!showDashboard)}
+                className="px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700 transition-colors"
+              >
+                📊 Dashboard
+              </button>
+            )}
+          </div>
         </div>
         
         {showUpload && (
           <div className="mb-3 p-3 bg-gray-50 rounded-lg">
-            <h3 className="text-sm font-semibold mb-2">PDF文書のアップロード</h3>
-            <input
-              type="file"
-              accept=".pdf"
-              onChange={handleFileUpload}
-              disabled={isLoading}
-              className="w-full text-sm"
-            />
+            <h3 className="text-sm font-semibold mb-3">PDF文書のアップロード</h3>
+            
+            <div className="mb-3">
+              <label className="block text-xs font-medium text-gray-700 mb-1">
+                GAIS会員メールアドレス *
+              </label>
+              <input
+                type="email"
+                value={memberEmail}
+                onChange={(e) => setMemberEmail(e.target.value)}
+                placeholder="例: member@example.com"
+                className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#1e73be] focus:border-transparent"
+                disabled={isLoading}
+              />
+            </div>
+            
+            <div className="mb-2">
+              <label className="block text-xs font-medium text-gray-700 mb-1">
+                PDFファイル *
+              </label>
+              <input
+                type="file"
+                accept=".pdf"
+                onChange={handleFileUpload}
+                disabled={isLoading}
+                className="w-full text-sm"
+              />
+            </div>
+            
             <p className="text-xs text-gray-600 mt-1">
               法的資料、規制文書、ガイドライン等をアップロードしてGraph RAGに追加できます（最大10MB）
             </p>
@@ -198,6 +238,12 @@ export default function ChatInterface() {
             <span className="ml-2">Web検索</span>
           </label>
         </div>
+
+        {showDashboard && memberEmail && (
+          <div className="mb-3 p-4 bg-white rounded-lg shadow">
+            <MemberDashboard memberEmail={memberEmail} />
+          </div>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto bg-gray-50 rounded-lg shadow-inner p-4 mb-4">

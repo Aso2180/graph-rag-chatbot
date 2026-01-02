@@ -1,6 +1,6 @@
-import pdf from 'pdf-parse';
 import { readFile } from 'fs/promises';
-import { getSession } from '@/lib/neo4j/client';
+import { env } from '@/lib/config/env';
+import { getSession } from '@/lib/neo4j/query-api-client';
 
 interface PDFChunk {
   content: string;
@@ -9,7 +9,7 @@ interface PDFChunk {
   endIndex: number;
 }
 
-export async function processPDFForNeo4j(filePath: string, fileName: string) {
+export async function processPDFForNeo4j(filePath: string, fileName: string, memberEmail?: string) {
   console.log(`Starting PDF processing for: ${fileName}`);
   
   try {
@@ -17,10 +17,12 @@ export async function processPDFForNeo4j(filePath: string, fileName: string) {
     const dataBuffer = await readFile(filePath);
     
     // PDF解析
-    const pdfData = await pdf(dataBuffer);
+    // @ts-ignore - Using pdf-parse-new which has v1 compatible API
+    const pdf = await import('pdf-parse-new');
+    const pdfData = await pdf.default(dataBuffer);
     console.log(`PDF parsed: ${pdfData.numpages} pages, ${pdfData.text.length} characters`);
     
-    // メタデータ抽出
+    // メタデータ抽出（GAIS会員情報を含む）
     const metadata = {
       title: pdfData.info?.Title || fileName,
       author: pdfData.info?.Author || 'Unknown',
@@ -29,7 +31,11 @@ export async function processPDFForNeo4j(filePath: string, fileName: string) {
       creationDate: pdfData.info?.CreationDate || new Date(),
       pageCount: pdfData.numpages,
       fileName: fileName,
-      filePath: filePath
+      filePath: filePath,
+      // GAIS会員情報
+      uploadedBy: memberEmail || 'anonymous',
+      uploadedAt: new Date(),
+      organization: 'GAIS'
     };
     
     // テキストをチャンクに分割
@@ -96,10 +102,15 @@ function splitTextIntoChunks(text: string, chunkSize: number): PDFChunk[] {
 }
 
 async function savePDFToNeo4j(metadata: any, chunks: PDFChunk[]) {
+  console.log('Environment check in processor:');
+  console.log('NEO4J_URI:', env.NEO4J_URI);
+  console.log('NEO4J_USER:', env.NEO4J_USER);
+  console.log('NEO4J_PASSWORD exists:', !!env.NEO4J_PASSWORD);
+  
   const session = getSession();
   
   try {
-    // 1. Documentノードを作成
+    // 1. Documentノードを作成（GAIS会員情報を含む）
     const docResult = await session.run(
       `
       CREATE (d:Document {
@@ -111,8 +122,23 @@ async function savePDFToNeo4j(metadata: any, chunks: PDFChunk[]) {
         source: $filePath,
         pageCount: $pageCount,
         createdAt: datetime(),
-        uploadedAt: datetime()
+        uploadedAt: datetime(),
+        uploadedBy: $uploadedBy,
+        organization: $organization
       })
+      
+      // アップロード履歴の記録
+      MERGE (m:Member {email: $uploadedBy})
+      ON CREATE SET 
+        m.organization = $organization,
+        m.firstUploadAt = datetime(),
+        m.documentCount = 1
+      ON MATCH SET 
+        m.documentCount = COALESCE(m.documentCount, 0) + 1,
+        m.lastUploadAt = datetime()
+      
+      CREATE (m)-[:UPLOADED {at: datetime()}]->(d)
+      
       RETURN d, elementId(d) as docId
       `,
       metadata

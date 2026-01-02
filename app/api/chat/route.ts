@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
       graphContextUsed: useGraphContext && !!graphResults,
       webSearchUsed: useWebSearch && !!webResults,
       sources: {
-        graphSources: graphResults?.graphResults?.length || 0,
+        graphSources: graphResults?.resultCount || graphResults?.graphResults?.length || 0,
         webSources: webResults?.results?.length || 0
       },
       model: "claude-sonnet-4-5-20250929",
@@ -92,7 +92,7 @@ async function generateAIResponse(query: string, graphResults: any, webResults: 
       
       const response = await anthropic.messages.create({
         model: 'claude-sonnet-4-5-20250929',
-        max_tokens: 2000,
+        max_tokens: 4000,
         messages: [{ role: 'user', content: prompt }]
       });
       
@@ -146,6 +146,11 @@ ${context}
 3. 情報源を適切に参照
 4. 分かりやすい構造化された形式で回答
 5. 必要に応じて最新の法的動向も考慮
+6. 表形式を使用する場合は、必ず完全な表を作成すること
+7. 回答は簡潔にまとめ、冗長な説明は避ける
+8. 特に重要な点は箇条書きや表形式で明確に示す
+
+【重要】回答は必ず完結させ、途中で切れないようにしてください。長い表は簡潔にまとめてください。
 
 【回答】`;
 }

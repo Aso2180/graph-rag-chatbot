@@ -1,3 +1,5 @@
+import { env } from '@/lib/config/env';
+
 interface QueryAPIResponse {
   data: {
     fields: string[];
@@ -18,15 +20,17 @@ export class Neo4jQueryAPIClient {
   private auth: string;
 
   constructor() {
-    // .env.localと.envファイルが自動的に読み込まれない場合の対処
-    const uri = process.env.NEO4J_URI || 'neo4j+s://bf116132.databases.neo4j.io';
-    const username = process.env.NEO4J_USER || 'neo4j';
-    const password = process.env.NEO4J_PASSWORD || '';
+    const uri = env.NEO4J_URI || 'neo4j+s://bf116132.databases.neo4j.io';
+    const username = env.NEO4J_USER || 'neo4j';
+    const password = env.NEO4J_PASSWORD || '';
+    
+    console.log('Neo4j URI:', uri);
     
     // neo4j+s://bf116132.databases.neo4j.io から https://bf116132.databases.neo4j.io/db/neo4j/query/v2 に変換
     const hostname = uri.replace('neo4j+s://', '').replace('neo4j://', '');
     this.baseUrl = `https://${hostname}/db/neo4j/query/v2`;
     
+    console.log('Query API URL:', this.baseUrl);
     
     // Basic認証ヘッダーを作成
     this.auth = `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`;

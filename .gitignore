@@ -39,3 +39,27 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# uploads
+/uploads/
+/test-uploads/
+
+# logs
+*.log
+server-output.log
+webpack-server*.log
+
+# test files
+/test-*.js
+/debug-*.js
+
+# local work files
+WORK_RESUME_*.md
+エンターテイメント活用のAI法的リスク.pdf
+
+# development scripts (optional - keep for reference)
+# /scripts/
+
+# Temporary files
+*.tmp
+*.bak
